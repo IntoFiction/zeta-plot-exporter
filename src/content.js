@@ -63,9 +63,14 @@ root.innerHTML = `
 <style>
   :host { all: initial; }
   * { box-sizing: border-box; font: 13px/1.5 system-ui, sans-serif; }
-  #fab { position: fixed; right: 20px; bottom: 80px; z-index: 2147483647; padding: 8px 14px; border: 0;
-    border-radius: 18px; background: #7c3aed; color: #fff; cursor: pointer; box-shadow: 0 2px 8px #0006; }
-  #panel { position: fixed; right: 20px; bottom: 124px; z-index: 2147483647; width: 380px; max-height: 70vh;
+  /* 照 zeta「创作」浮动按钮（CreateFloatingButton）：48px 紫色圆、20px 灰白图标、同款阴影 */
+  #fab { position: fixed; right: 20px; bottom: 20px; z-index: 50; display: flex; align-items: center;
+    justify-content: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 9999px;
+    background: rgb(103, 40, 255); color: #e5e7eb; cursor: pointer;
+    box-shadow: rgba(0, 0, 0, .12) 0 4px 13px -3px, rgba(0, 0, 0, .14) 0 8px 41px -2px; }
+  #fab:hover { filter: brightness(1.1); }
+  #fab svg { width: 20px; height: 20px; }
+  #panel { position: fixed; right: 20px; bottom: 80px; z-index: 2147483647; width: 380px; max-height: 70vh;
     display: none; flex-direction: column; background: #1f1f23; color: #eee; border-radius: 10px;
     box-shadow: 0 4px 24px #000a; overflow: hidden; }
   #panel.open { display: flex; }
@@ -82,7 +87,7 @@ root.innerHTML = `
   #log { max-height: 120px; overflow: auto; padding: 6px 12px; color: #bbb; white-space: pre-wrap; border-top: 1px solid #333; }
   #log:empty { display: none; }
 </style>
-<button id="fab"></button>
+<button id="fab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 21h16"/></svg></button>
 <div id="panel">
   <header><b id="title"></b><button id="reload"></button></header>
   <div id="list"></div>
@@ -92,7 +97,8 @@ root.innerHTML = `
 </div>`;
 
 const $ = (s) => root.querySelector(s);
-$("#fab").textContent = t("fab");
+$("#fab").title = t("fab");
+$("#fab").setAttribute("aria-label", t("fab"));
 $("#title").textContent = t("title");
 $("#reload").textContent = t("reload");
 $("#allLabel").textContent = t("selectAll");
@@ -176,10 +182,20 @@ $("#all").onchange = (e) => {
 };
 $("#go").onclick = exportSelected;
 
-// zeta 是单页应用，换页不重新注入：按地址显示 / 隐藏按钮。
-// ponytail: 每秒查一次地址，够用；要省就改成拦 history.pushState。
+// zeta 是单页应用，换页不重新注入：按地址显示 / 隐藏，并贴在「创作」+ 按钮左边。
+// 找不到 + 按钮（改版等）就留在右下角。
+// ponytail: 250ms 轮询一次地址和位置，够用；要省就改成 ResizeObserver + 拦 history.pushState。
+const PLUS = 'svg[data-sentry-source-file="CreateFloatingButton.tsx"], svg path[d^="M13 3a1 1 0 1 0-2 0v8H3"]';
+function place() {
+  const on = location.pathname.includes("/creator-center");
+  host.style.display = on ? "" : "none";
+  if (!on) return;
+  const r = document.querySelector(PLUS)?.closest("button")?.getBoundingClientRect();
+  const right = r?.width ? document.documentElement.clientWidth - r.left + 12 : 20; // 与 + 间隔 12px
+  const bottom = r?.width ? document.documentElement.clientHeight - r.bottom : 20;
+  Object.assign($("#fab").style, { right: right + "px", bottom: bottom + "px" });
+  Object.assign($("#panel").style, { right: right + "px", bottom: bottom + 60 + "px" });
+}
 document.documentElement.append(host);
-setInterval(() => {
-  host.style.display = location.pathname.includes("/creator-center") ? "" : "none";
-}, 1000);
-host.style.display = location.pathname.includes("/creator-center") ? "" : "none";
+place();
+setInterval(place, 250);
