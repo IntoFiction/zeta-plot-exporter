@@ -1,0 +1,53 @@
+{
+  "extName": {
+    "message": "Zeta Plot Exporter"
+  },
+  "extDesc": {
+    "message": "Batch-export your own plots from the zeta-ai.io Creator Center as .charx character cards."
+  },
+  "fab": {
+    "message": "Export .charx"
+  },
+  "title": {
+    "message": "Export as .charx"
+  },
+  "reload": {
+    "message": "Refresh"
+  },
+  "selectAll": {
+    "message": "Select all"
+  },
+  "exportSelected": {
+    "message": "Export selected"
+  },
+  "exportSelectedN": {
+    "message": "Export selected ($1)"
+  },
+  "loading": {
+    "message": "Loading…"
+  },
+  "notLoggedIn": {
+    "message": "You're not logged in. Please log in to zeta first."
+  },
+  "listFailed": {
+    "message": "Couldn't load your plots: $1"
+  },
+  "noPlots": {
+    "message": "You don't have any plots yet."
+  },
+  "statusRelease": {
+    "message": "Published"
+  },
+  "statusPrerelease": {
+    "message": "Unpublished"
+  },
+  "exportStats": {
+    "message": "✓ Characters $1 · Openings $2 · Lore entries $3 · Assets $4"
+  },
+  "assetsFailed": {
+    "message": " · $1 assets failed to download"
+  },
+  "done": {
+    "message": "Done: $1/$2"
+  }
+}

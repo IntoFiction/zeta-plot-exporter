@@ -1,0 +1,53 @@
+{
+  "extName": {
+    "message": "Zeta 作品导出"
+  },
+  "extDesc": {
+    "message": "在 zeta-ai.io 创作者中心批量把自己的作品导出为 .charx 角色卡。"
+  },
+  "fab": {
+    "message": "导出 charx"
+  },
+  "title": {
+    "message": "导出为 .charx"
+  },
+  "reload": {
+    "message": "刷新"
+  },
+  "selectAll": {
+    "message": "全选"
+  },
+  "exportSelected": {
+    "message": "导出所选"
+  },
+  "exportSelectedN": {
+    "message": "导出所选（$1）"
+  },
+  "loading": {
+    "message": "加载中…"
+  },
+  "notLoggedIn": {
+    "message": "没有找到登录状态，请先登录 zeta。"
+  },
+  "listFailed": {
+    "message": "读取作品列表失败：$1"
+  },
+  "noPlots": {
+    "message": "还没有作品。"
+  },
+  "statusRelease": {
+    "message": "已发布"
+  },
+  "statusPrerelease": {
+    "message": "未发布"
+  },
+  "exportStats": {
+    "message": "✓ 角色 $1 · 开场 $2 · 世界书 $3 · 资源 $4"
+  },
+  "assetsFailed": {
+    "message": " · $1 个资源下载失败"
+  },
+  "done": {
+    "message": "完成：$1/$2"
+  }
+}

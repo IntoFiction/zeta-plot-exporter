@@ -4,6 +4,7 @@
 
 - 只读：用网页登录后的 `TOKEN` cookie 调 zeta 自己的接口，不经过任何第三方服务。
 - 作者视角的全文：`/v1/plots/creator` 返回的草稿（未发布作品只有草稿）、narrator、示例对话、风格预设、信息框、首轮选项，以及 `/v1/lorebooks/:id` 的设定集条目。
+- 界面支持中文、English、日本語、한국어，跟随浏览器界面语言，其它语言显示英文。文案在 `_locales/<语言>/messages.json`。
 - 输出是 CCv3 `card.json` + `extensions.personax`（story 的 CardExt 格式）+ 图片 / 音频，story 导入时按 PersonaX 卡还原。
 
 ## 安装
@@ -41,5 +42,5 @@
 
 ## 开发
 
-没有构建步骤。`node --test test/` 跑转换与 zip 的测试；`OUT=x.charx node --test test/` 会把样例卡写出来，
+没有构建步骤。`node --test test/` 跑转换、zip 与四种语言文案的测试（新增文案要四个 messages.json 都加）；`OUT=x.charx node --test test/` 会把样例卡写出来，
 可以拿 story 的 `card.Parse` / `Importer.Import` 再验一遍。

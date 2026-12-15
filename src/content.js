@@ -51,7 +51,9 @@ function download(name, bytes) {
 
 const pageLang = () => location.pathname.split("/")[1] || "ko";
 const plotName = (p) => p.draft?.name || p.name || p.id;
-const STATUS = { RELEASE: "已发布", PRERELEASE: "未发布" };
+// 界面文案在 _locales/<语言>/messages.json，跟随浏览器界面语言（中 / 英 / 日 / 韩），缺省英文。
+const t = (key, ...subs) => chrome.i18n.getMessage(key, subs.map(String));
+const STATUS = { RELEASE: t("statusRelease"), PRERELEASE: t("statusPrerelease") };
 
 // ---- UI ----
 
@@ -80,16 +82,21 @@ root.innerHTML = `
   #log { max-height: 120px; overflow: auto; padding: 6px 12px; color: #bbb; white-space: pre-wrap; border-top: 1px solid #333; }
   #log:empty { display: none; }
 </style>
-<button id="fab">导出 charx</button>
+<button id="fab"></button>
 <div id="panel">
-  <header><b>导出为 .charx</b><button id="reload">刷新</button></header>
+  <header><b id="title"></b><button id="reload"></button></header>
   <div id="list"></div>
-  <footer><label style="padding:0"><input type="checkbox" id="all">全选</label>
-    <span style="flex:1"></span><button id="go" class="primary" disabled>导出所选</button></footer>
+  <footer><label style="padding:0"><input type="checkbox" id="all"><span id="allLabel"></span></label>
+    <span style="flex:1"></span><button id="go" class="primary" disabled></button></footer>
   <div id="log"></div>
 </div>`;
 
 const $ = (s) => root.querySelector(s);
+$("#fab").textContent = t("fab");
+$("#title").textContent = t("title");
+$("#reload").textContent = t("reload");
+$("#allLabel").textContent = t("selectAll");
+$("#go").textContent = t("exportSelected");
 const log = (s) => {
   $("#log").textContent += s + "\n";
   $("#log").scrollTop = 1e9;
@@ -104,20 +111,20 @@ function selected() {
 function syncButtons() {
   const n = selected().length;
   $("#go").disabled = busy || n === 0;
-  $("#go").textContent = n ? `导出所选（${n}）` : "导出所选";
+  $("#go").textContent = n ? t("exportSelectedN", n) : t("exportSelected");
   $("#all").checked = n > 0 && n === plots.length;
 }
 
 async function load() {
-  $("#list").textContent = "加载中…";
+  $("#list").textContent = t("loading");
   if (!token()) {
-    $("#list").textContent = "没有找到登录状态，请先登录 zeta。";
+    $("#list").textContent = t("notLoggedIn");
     return;
   }
   try {
     plots = await listPlots();
   } catch (e) {
-    $("#list").textContent = `读取作品列表失败：${e.message}`;
+    $("#list").textContent = t("listFailed", e.message);
     return;
   }
   $("#list").replaceChildren(
@@ -129,7 +136,7 @@ async function load() {
       return l;
     }),
   );
-  if (!plots.length) $("#list").textContent = "还没有作品。";
+  if (!plots.length) $("#list").textContent = t("noPlots");
   syncButtons();
 }
 
@@ -145,14 +152,14 @@ async function exportSelected() {
       const { files, stats } = await buildCharx(p, { lorebooks: await lorebooksOf(p), fetchAsset, pageLang: pageLang() });
       download(charxFileName(p), makeZip(files));
       ok++;
-      log(`  ✓ 角色 ${stats.characters} · 开场 ${stats.openings} · 世界书 ${stats.loreEntries} · 资源 ${stats.assets}` +
-        (stats.failedAssets.length ? ` · ${stats.failedAssets.length} 个资源下载失败` : ""));
+      log("  " + t("exportStats", stats.characters, stats.openings, stats.loreEntries, stats.assets) +
+        (stats.failedAssets.length ? t("assetsFailed", stats.failedAssets.length) : ""));
       await new Promise((r) => setTimeout(r, 400)); // 连续下载太快会被浏览器吞掉
     } catch (e) {
       log(`  ✗ ${e.message}`);
     }
   }
-  log(`完成：${ok}/${todo.length}`);
+  log(t("done", ok, todo.length));
   busy = false;
   syncButtons();
 }
