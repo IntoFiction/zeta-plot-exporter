@@ -1,8 +1,9 @@
-# 推 v* 标签：打 Chrome / Firefox / Safari 三个包并发 GitHub Release。
+# 推 v* 标签：打 Chrome / Safari 包发 GitHub Release，并把 Firefox 版提交到 addons.mozilla.org 上架。
 # 手动运行（Actions → Release → Run workflow）只打包、挂在这次运行的 Artifacts 里，不发 Release。
 #
-# Firefox：prod 环境配了 secrets AMO_JWT_ISSUER / AMO_JWT_SECRET（addons.mozilla.org → 开发者中心 → API 密钥）
-# 就用 web-ext 以 unlisted 渠道签名，产出可正式安装的 .xpi；没配则只出未签名 zip（仅能临时载入）。
+# Firefox：推标签时 amo 任务把包和 store/firefox/amo-metadata.json 提交到 addons.mozilla.org 公开（listed）渠道，
+# 不等审核；审核通过后用户从 AMO 安装。密钥 AMO_JWT_ISSUER / AMO_JWT_SECRET 在仓库的 prod 环境里。
+# 注意：AMO 每个版本号只能提交一次，失败重提要先升版本。
 # Safari：在 macOS 上用 safari-web-extension-converter 生成工程、ad-hoc 签名编出 .app；
 # 没有 Apple 开发者证书，用户要在 Safari 里开「允许未签名的扩展」。
 name: Release
@@ -19,7 +20,6 @@ env:
 jobs:
   web:
     runs-on: ubuntu-latest
-    environment: prod # AMO_JWT_ISSUER / AMO_JWT_SECRET 存在 prod 环境里
     outputs:
       version: ${{ steps.v.outputs.version }}
     steps:
@@ -41,27 +41,12 @@ jobs:
       - run: npx -y web-ext@8 lint -s dist/ext --warnings-as-errors
       - name: Chrome
         run: cd dist/ext && zip -qr "../zeta-plot-exporter-${{ steps.v.outputs.version }}-chrome.zip" .
-      - name: Firefox
-        env:
-          AMO_JWT_ISSUER: ${{ secrets.AMO_JWT_ISSUER }}
-          AMO_JWT_SECRET: ${{ secrets.AMO_JWT_SECRET }}
-          V: ${{ steps.v.outputs.version }}
-        run: |
-          if [[ -n "$AMO_JWT_ISSUER" && -n "$AMO_JWT_SECRET" ]]; then
-            npx -y web-ext@8 sign -s dist/ext -a dist/amo --channel unlisted \
-              --api-key "$AMO_JWT_ISSUER" --api-secret "$AMO_JWT_SECRET"
-            mv dist/amo/*.xpi "dist/zeta-plot-exporter-$V-firefox.xpi"
-          else
-            echo "::warning::没配 AMO_JWT_ISSUER / AMO_JWT_SECRET，Firefox 只出未签名包"
-            npx -y web-ext@8 build -s dist/ext -a dist/amo
-            mv dist/amo/*.zip "dist/zeta-plot-exporter-$V-firefox-unsigned.zip"
-          fi
       - uses: actions/upload-artifact@v4
         with:
           name: web
           path: dist/zeta-plot-exporter-*
 
-  # Release 只等 Chrome / Firefox；Safari 排队久，编好后补传到同一个 Release。
+  # Release 只等 Chrome 包；Safari 排队久，编好后补传到同一个 Release。
   # 已有同名 Release（比如手动发过、或重跑）就只覆盖上传文件。
   release:
     if: github.ref_type == 'tag'
@@ -84,7 +69,7 @@ jobs:
           | 浏览器 | 文件 | 步骤 |
           | --- | --- | --- |
           | Chrome / Edge | `*-chrome.zip` | 解压 → `chrome://extensions` 打开「开发者模式」→「加载已解压的扩展程序」选解压出的文件夹 |
-          | Firefox 128+ | `*-firefox.xpi` | 用 Firefox 打开该文件（或拖进窗口）→ 添加。若只有 `*-firefox-unsigned.zip`：`about:debugging` →「临时载入附加组件」，重启后失效 |
+          | Firefox 128+ | — | 在 Firefox 附加组件商店（addons.mozilla.org）搜索「Plot Exporter for zeta」安装（新版本审核通过后才会出现） |
           | Safari（macOS） | `*-safari-macos.zip` | 解压，把 app 拖进「应用程序」，终端执行 `xattr -dr com.apple.quarantine "/Applications/Plot Exporter for zeta.app"` 后打开一次；Safari →「设置」→「高级」勾「显示网页开发者功能」→「开发」菜单勾「允许未签名的扩展」→「设置」→「扩展」启用并允许访问 zeta-ai.io。「允许未签名的扩展」每次重启 Safari 都要重新勾 |
           EOF
           if gh release view "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
@@ -93,6 +78,27 @@ jobs:
             gh release create "$GITHUB_REF_NAME" dist/* -R "$GITHUB_REPOSITORY" \
               --title "$GITHUB_REF_NAME" --notes-file notes.md --generate-notes
           fi
+
+  # 只在推标签时提交 AMO；失败不影响 Release。
+  amo:
+    if: github.ref_type == 'tag'
+    needs: [web]
+    runs-on: ubuntu-latest
+    environment: prod # AMO_JWT_ISSUER / AMO_JWT_SECRET 存在 prod 环境里
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 提交到 addons.mozilla.org（listed，不等审核）
+        env:
+          AMO_JWT_ISSUER: ${{ secrets.AMO_JWT_ISSUER }}
+          AMO_JWT_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+        run: |
+          mkdir -p dist/ext && cp -r manifest.json src icons _locales dist/ext/
+          npx -y web-ext@8 sign -s dist/ext -a dist/amo --channel listed \
+            --amo-metadata store/firefox/amo-metadata.json --approval-timeout 0 \
+            --api-key "$AMO_JWT_ISSUER" --api-secret "$AMO_JWT_SECRET"
 
   safari:
     needs: [release]

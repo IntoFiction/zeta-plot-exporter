@@ -1,0 +1,17 @@
+{
+  "categories": {
+    "firefox": [
+      "download-management"
+    ]
+  },
+  "summary": {
+    "en-US": "Export your own zeta-ai.io plots from the Creator Center as .charx character cards. Unofficial; not affiliated with zeta."
+  },
+  "description": {
+    "en-US": "Plot Exporter for zeta lets creators on zeta-ai.io export their own plots as .charx character card files (Character Card V3 with PersonaX extensions), for backup or for importing into other tools.\n\n**How to use**\n• Log in to zeta-ai.io and open the Creator Center.\n• Click the download icon next to the edit button on any plot to export it.\n• Or click \"Select\" in the list toolbar, tick several plots (or \"Select all\"), then \"Export\".\n\n**What gets exported**\n• Plot name, description, characters, player profiles, openings and example dialogue\n• Lorebooks, story style settings and status panel fields\n• Cover, character, background and opening images\n\n**Privacy**\n• Everything runs locally in your browser. The extension only talks to zeta's own servers, using the login you already have on the site.\n• No data is sent to the developer or any third party. No analytics, no tracking.\n• Privacy policy: https://github.com/IntoFiction/zeta-plot-exporter/blob/main/PRIVACY.md\n\nInterface languages: English, 中文, 日本語, 한국어.\n\nThis is an unofficial tool and is not affiliated with, endorsed by, or sponsored by zeta.\nSource code: https://github.com/IntoFiction/zeta-plot-exporter"
+  },
+  "version": {
+    "license": "all-rights-reserved",
+    "approval_notes": "The extension only works for logged-in creators on zeta-ai.io.\n1. Sign up / log in at https://zeta-ai.io and create any plot (an unpublished draft is enough).\n2. Open https://zeta-ai.io/en/creator-center.\n3. A download icon appears next to the edit button of each plot; click it to download a .charx file.\n4. Click \"Select\" in the list toolbar, tick plots, then \"Export (n)\" to export several at once.\nSource is plain, unminified JavaScript (src/*.js); no build step. Repository: https://github.com/IntoFiction/zeta-plot-exporter"
+  }
+}
