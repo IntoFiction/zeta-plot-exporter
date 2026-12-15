@@ -5,41 +5,8 @@
   "extDesc": {
     "message": "zeta-ai.io 크리에이터 센터에서 내 플롯을 .charx 캐릭터 카드로 한 번에 내보냅니다."
   },
-  "fab": {
-    "message": ".charx 내보내기"
-  },
-  "title": {
-    "message": ".charx로 내보내기"
-  },
-  "reload": {
-    "message": "새로고침"
-  },
-  "selectAll": {
-    "message": "전체 선택"
-  },
-  "exportSelected": {
-    "message": "선택 항목 내보내기"
-  },
-  "exportSelectedN": {
-    "message": "선택 항목 내보내기 ($1)"
-  },
-  "loading": {
-    "message": "불러오는 중…"
-  },
   "notLoggedIn": {
     "message": "로그인되어 있지 않습니다. 먼저 zeta에 로그인해 주세요."
-  },
-  "listFailed": {
-    "message": "플롯 목록을 불러오지 못했습니다: $1"
-  },
-  "noPlots": {
-    "message": "아직 플롯이 없습니다."
-  },
-  "statusRelease": {
-    "message": "공개됨"
-  },
-  "statusPrerelease": {
-    "message": "미공개"
   },
   "exportStats": {
     "message": "✓ 캐릭터 $1 · 인트로 $2 · 로어북 $3 · 에셋 $4"
@@ -49,5 +16,26 @@
   },
   "done": {
     "message": "완료: $1/$2"
+  },
+  "exportOne": {
+    "message": ".charx로 내보내기"
+  },
+  "select": {
+    "message": "선택"
+  },
+  "selectAll": {
+    "message": "전체 선택"
+  },
+  "cancel": {
+    "message": "취소"
+  },
+  "exportSelectedN": {
+    "message": "내보내기 ($1)"
+  },
+  "exporting": {
+    "message": "내보내는 중 $1/$2…"
+  },
+  "exportFailed": {
+    "message": "내보내기 실패: $1"
   }
 }

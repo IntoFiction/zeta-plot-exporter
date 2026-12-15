@@ -5,41 +5,8 @@
   "extDesc": {
     "message": "zeta-ai.io のクリエイターセンターで、自分のプロットを .charx キャラクターカードとして一括エクスポートします。"
   },
-  "fab": {
-    "message": ".charx 書き出し"
-  },
-  "title": {
-    "message": ".charx として書き出し"
-  },
-  "reload": {
-    "message": "再読み込み"
-  },
-  "selectAll": {
-    "message": "すべて選択"
-  },
-  "exportSelected": {
-    "message": "選択したものを書き出し"
-  },
-  "exportSelectedN": {
-    "message": "選択したものを書き出し（$1）"
-  },
-  "loading": {
-    "message": "読み込み中…"
-  },
   "notLoggedIn": {
     "message": "ログインしていません。先に zeta にログインしてください。"
-  },
-  "listFailed": {
-    "message": "プロット一覧を読み込めませんでした：$1"
-  },
-  "noPlots": {
-    "message": "まだプロットがありません。"
-  },
-  "statusRelease": {
-    "message": "公開済み"
-  },
-  "statusPrerelease": {
-    "message": "未公開"
   },
   "exportStats": {
     "message": "✓ キャラクター $1 · 導入 $2 · ロア $3 · 素材 $4"
@@ -49,5 +16,26 @@
   },
   "done": {
     "message": "完了：$1/$2"
+  },
+  "exportOne": {
+    "message": ".charx として書き出し"
+  },
+  "select": {
+    "message": "選択"
+  },
+  "selectAll": {
+    "message": "すべて選択"
+  },
+  "cancel": {
+    "message": "キャンセル"
+  },
+  "exportSelectedN": {
+    "message": "書き出し（$1）"
+  },
+  "exporting": {
+    "message": "書き出し中 $1/$2…"
+  },
+  "exportFailed": {
+    "message": "書き出しに失敗しました：$1"
   }
 }
