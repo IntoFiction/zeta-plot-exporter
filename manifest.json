@@ -1,0 +1,18 @@
+{
+  "manifest_version": 3,
+  "name": "Zeta Plot Exporter",
+  "version": "0.1.0",
+  "description": "在 zeta-ai.io 创作者中心批量把自己的作品导出为 .charx（供 tensor/story 导入）",
+  "icons": { "128": "icons/128.png" },
+  "host_permissions": ["https://*.zeta-ai.io/*"],
+  "content_scripts": [
+    {
+      "matches": ["https://zeta-ai.io/*"],
+      "js": ["src/zip.js", "src/charx.js", "src/content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "browser_specific_settings": {
+    "gecko": { "id": "zeta-plot-exporter@local", "strict_min_version": "128.0" }
+  }
+}
