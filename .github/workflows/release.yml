@@ -60,8 +60,46 @@ jobs:
           name: web
           path: dist/zeta-plot-exporter-*
 
+  # Release 只等 Chrome / Firefox；Safari 排队久，编好后补传到同一个 Release。
+  # 已有同名 Release（比如手动发过、或重跑）就只覆盖上传文件。
+  release:
+    if: github.ref_type == 'tag'
+    needs: [web]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: web
+          path: dist
+      - name: 发 Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat > notes.md <<'EOF'
+          ## 安装
+
+          | 浏览器 | 文件 | 步骤 |
+          | --- | --- | --- |
+          | Chrome / Edge | `*-chrome.zip` | 解压 → `chrome://extensions` 打开「开发者模式」→「加载已解压的扩展程序」选解压出的文件夹 |
+          | Firefox 128+ | `*-firefox.xpi` | 用 Firefox 打开该文件（或拖进窗口）→ 添加。若只有 `*-firefox-unsigned.zip`：`about:debugging` →「临时载入附加组件」，重启后失效 |
+          | Safari（macOS） | `*-safari-macos.zip` | 解压，把 app 拖进「应用程序」，终端执行 `xattr -dr com.apple.quarantine "/Applications/Zeta Plot Exporter.app"` 后打开一次；Safari →「设置」→「高级」勾「显示网页开发者功能」→「开发」菜单勾「允许未签名的扩展」→「设置」→「扩展」启用并允许访问 zeta-ai.io。「允许未签名的扩展」每次重启 Safari 都要重新勾 |
+          EOF
+          if gh release view "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" dist/* -R "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" dist/* -R "$GITHUB_REPOSITORY" \
+              --title "$GITHUB_REF_NAME" --notes-file notes.md --generate-notes
+          fi
+
   safari:
+    needs: [release]
+    # 手动运行时 release 被跳过，safari 照样跑（只出 Artifacts）
+    if: ${{ !cancelled() && needs.release.result != 'failure' }}
     runs-on: macos-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
       - name: 生成 Xcode 工程
@@ -82,30 +120,8 @@ jobs:
         with:
           name: safari
           path: build/zeta-plot-exporter-*.zip
-
-  release:
-    if: github.ref_type == 'tag'
-    needs: [web, safari]
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          path: dist
-          merge-multiple: true
-      - name: 发 Release
+      - name: 补传到 Release
+        if: github.ref_type == 'tag'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          cat > notes.md <<'EOF'
-          ## 安装
-
-          | 浏览器 | 文件 | 步骤 |
-          | --- | --- | --- |
-          | Chrome / Edge | `*-chrome.zip` | 解压 → `chrome://extensions` 打开「开发者模式」→「加载已解压的扩展程序」选解压出的文件夹 |
-          | Firefox 128+ | `*-firefox.xpi` | 用 Firefox 打开该文件（或拖进窗口）→ 添加。若只有 `*-firefox-unsigned.zip`：`about:debugging` →「临时载入附加组件」，重启后失效 |
-          | Safari（macOS） | `*-safari-macos.zip` | 解压，把 app 拖进「应用程序」，终端执行 `xattr -dr com.apple.quarantine "/Applications/Zeta Plot Exporter.app"` 后打开一次；Safari →「设置」→「高级」勾「显示网页开发者功能」→「开发」菜单勾「允许未签名的扩展」→「设置」→「扩展」启用并允许访问 zeta-ai.io。「允许未签名的扩展」每次重启 Safari 都要重新勾 |
-          EOF
-          gh release create "$GITHUB_REF_NAME" dist/* -R "$GITHUB_REPOSITORY" \
-            --title "$GITHUB_REF_NAME" --notes-file notes.md --generate-notes
+        run: gh release upload "$GITHUB_REF_NAME" build/zeta-plot-exporter-*.zip -R "$GITHUB_REPOSITORY" --clobber
