@@ -1,4 +1,6 @@
-# Zeta Plot Exporter
+# Plot Exporter for zeta
+
+非官方工具，与 zeta 无关。
 
 在 zeta-ai.io 创作者中心批量勾选自己的作品，导出成 `.charx`，直接拿去 tensor/story 导入。
 
@@ -15,7 +17,7 @@
 | --- | --- |
 | Chrome / Edge | `chrome://extensions` → 打开「开发者模式」→「加载已解压的扩展程序」→ 选本目录 |
 | Firefox (128+) | `about:debugging#/runtime/this-firefox` →「临时载入附加组件」→ 选 `manifest.json`（重启后失效；长期用需要 `web-ext sign` 签名） |
-| Safari (macOS) | `xcrun safari-web-extension-converter . --app-name "Zeta Plot Exporter"` 生成 Xcode 工程 → 运行 → Safari 设置里启用扩展，并允许它访问 zeta-ai.io |
+| Safari (macOS) | `xcrun safari-web-extension-converter . --app-name "Plot Exporter for zeta"` 生成 Xcode 工程 → 运行 → Safari 设置里启用扩展，并允许它访问 zeta-ai.io |
 
 ## 使用
 

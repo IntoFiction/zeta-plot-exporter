@@ -1,9 +1,9 @@
 {
   "extName": {
-    "message": "Zeta Plot Exporter"
+    "message": "Plot Exporter for zeta (Unofficial)"
   },
   "extDesc": {
-    "message": "Batch-export your own plots from the zeta-ai.io Creator Center as .charx character cards."
+    "message": "Export your own zeta-ai.io plots from the Creator Center as .charx character cards. Unofficial; not affiliated with zeta."
   },
   "notLoggedIn": {
     "message": "You're not logged in. Please log in to zeta first."

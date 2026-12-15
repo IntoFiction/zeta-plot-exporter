@@ -1,9 +1,9 @@
 {
   "extName": {
-    "message": "Zeta 作品导出"
+    "message": "zeta 作品导出（非官方）"
   },
   "extDesc": {
-    "message": "在 zeta-ai.io 创作者中心批量把自己的作品导出为 .charx 角色卡。"
+    "message": "在 zeta-ai.io 创作者中心把自己的作品导出为 .charx 角色卡。非官方工具，与 zeta 无关。"
   },
   "notLoggedIn": {
     "message": "没有找到登录状态，请先登录 zeta。"

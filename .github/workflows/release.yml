@@ -13,7 +13,7 @@ on:
   workflow_dispatch:
 
 env:
-  APP_NAME: Zeta Plot Exporter
+  APP_NAME: Plot Exporter for zeta
   BUNDLE_ID: io.github.intofiction.zetaplotexporter
 
 jobs:
@@ -85,7 +85,7 @@ jobs:
           | --- | --- | --- |
           | Chrome / Edge | `*-chrome.zip` | 解压 → `chrome://extensions` 打开「开发者模式」→「加载已解压的扩展程序」选解压出的文件夹 |
           | Firefox 128+ | `*-firefox.xpi` | 用 Firefox 打开该文件（或拖进窗口）→ 添加。若只有 `*-firefox-unsigned.zip`：`about:debugging` →「临时载入附加组件」，重启后失效 |
-          | Safari（macOS） | `*-safari-macos.zip` | 解压，把 app 拖进「应用程序」，终端执行 `xattr -dr com.apple.quarantine "/Applications/Zeta Plot Exporter.app"` 后打开一次；Safari →「设置」→「高级」勾「显示网页开发者功能」→「开发」菜单勾「允许未签名的扩展」→「设置」→「扩展」启用并允许访问 zeta-ai.io。「允许未签名的扩展」每次重启 Safari 都要重新勾 |
+          | Safari（macOS） | `*-safari-macos.zip` | 解压，把 app 拖进「应用程序」，终端执行 `xattr -dr com.apple.quarantine "/Applications/Plot Exporter for zeta.app"` 后打开一次；Safari →「设置」→「高级」勾「显示网页开发者功能」→「开发」菜单勾「允许未签名的扩展」→「设置」→「扩展」启用并允许访问 zeta-ai.io。「允许未签名的扩展」每次重启 Safari 都要重新勾 |
           EOF
           if gh release view "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release upload "$GITHUB_REF_NAME" dist/* -R "$GITHUB_REPOSITORY" --clobber

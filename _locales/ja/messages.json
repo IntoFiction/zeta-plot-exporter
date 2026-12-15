@@ -1,9 +1,9 @@
 {
   "extName": {
-    "message": "Zeta プロット エクスポーター"
+    "message": "zeta プロット書き出し（非公式）"
   },
   "extDesc": {
-    "message": "zeta-ai.io のクリエイターセンターで、自分のプロットを .charx キャラクターカードとして一括エクスポートします。"
+    "message": "zeta-ai.io のクリエイターセンターで自分のプロットを .charx キャラクターカードとして書き出します。非公式ツールで、zeta とは無関係です。"
   },
   "notLoggedIn": {
     "message": "ログインしていません。先に zeta にログインしてください。"

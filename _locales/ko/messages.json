@@ -1,9 +1,9 @@
 {
   "extName": {
-    "message": "Zeta 플롯 내보내기"
+    "message": "zeta 플롯 내보내기 (비공식)"
   },
   "extDesc": {
-    "message": "zeta-ai.io 크리에이터 센터에서 내 플롯을 .charx 캐릭터 카드로 한 번에 내보냅니다."
+    "message": "zeta-ai.io 크리에이터 센터에서 내 플롯을 .charx 캐릭터 카드로 내보냅니다. 비공식 도구이며 zeta와 관련이 없습니다."
   },
   "notLoggedIn": {
     "message": "로그인되어 있지 않습니다. 먼저 zeta에 로그인해 주세요."
