@@ -55,5 +55,7 @@
 
 ## 开发
 
-没有构建步骤。`node --test test/` 跑转换、zip 与四种语言文案的测试（新增文案要四个 messages.json 都加）；`OUT=x.charx node --test test/` 会把样例卡写出来，
+图标是黑底白字的手写体 Z，由 `scripts/make_icon.py` 生成 `icons/icon.svg`，再用 `rsvg-convert` 导出各尺寸 PNG（16/32px 用加粗版）。
+
+没有构建步骤。`node --test test/*.test.js` 跑转换、zip 与四种语言文案的测试（新增文案要四个 messages.json 都加）；`OUT=x.charx node --test test/` 会把样例卡写出来，
 可以拿 story 的 `card.Parse` / `Importer.Import` 再验一遍。

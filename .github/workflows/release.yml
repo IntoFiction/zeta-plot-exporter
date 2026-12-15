@@ -34,7 +34,7 @@ jobs:
             echo "::error::标签 $GITHUB_REF_NAME 与 manifest.json 的 version $v 不一致"; exit 1
           fi
           echo "version=$v" >> "$GITHUB_OUTPUT"
-      - run: node --test test/
+      - run: node --test test/*.test.js
       - name: 扩展目录
         run: mkdir -p dist/ext && cp -r manifest.json src icons _locales dist/ext/
       - run: npx -y web-ext@8 lint -s dist/ext --warnings-as-errors
