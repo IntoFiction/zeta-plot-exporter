@@ -49,7 +49,7 @@
 1. 改 `manifest.json` 的 `version`，提交。
 2. `git tag v<版本> && git push origin v<版本>`。`.github/workflows/release.yml` 会跑测试和 `web-ext lint`，打出三个包并发 Release：
    - Chrome：`*-chrome.zip`，用户解压后「加载已解压的扩展程序」。
-   - Firefox：仓库配了 secrets `AMO_JWT_ISSUER` / `AMO_JWT_SECRET`（addons.mozilla.org 开发者中心 → 管理 API 密钥）时，以 unlisted 渠道签名出 `*-firefox.xpi`，可正式安装；没配只出 `*-firefox-unsigned.zip`。
+   - Firefox：仓库 `prod` 环境配了 secrets `AMO_JWT_ISSUER` / `AMO_JWT_SECRET`（addons.mozilla.org 开发者中心 → 管理 API 密钥）时，以 unlisted 渠道签名出 `*-firefox.xpi`，可正式安装；没配只出 `*-firefox-unsigned.zip`。
    - Safari：macOS runner 上转换并 ad-hoc 签名出 `*-safari-macos.zip`。没有 Apple 开发者证书，用户需要在 Safari 开「允许未签名的扩展」。
 3. 只想试打包：Actions → Release → Run workflow，包挂在那次运行的 Artifacts 里，不发 Release。
 

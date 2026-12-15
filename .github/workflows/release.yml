@@ -1,7 +1,7 @@
 # 推 v* 标签：打 Chrome / Firefox / Safari 三个包并发 GitHub Release。
 # 手动运行（Actions → Release → Run workflow）只打包、挂在这次运行的 Artifacts 里，不发 Release。
 #
-# Firefox：配了仓库 secrets AMO_JWT_ISSUER / AMO_JWT_SECRET（addons.mozilla.org → 开发者中心 → API 密钥）
+# Firefox：prod 环境配了 secrets AMO_JWT_ISSUER / AMO_JWT_SECRET（addons.mozilla.org → 开发者中心 → API 密钥）
 # 就用 web-ext 以 unlisted 渠道签名，产出可正式安装的 .xpi；没配则只出未签名 zip（仅能临时载入）。
 # Safari：在 macOS 上用 safari-web-extension-converter 生成工程、ad-hoc 签名编出 .app；
 # 没有 Apple 开发者证书，用户要在 Safari 里开「允许未签名的扩展」。
@@ -19,6 +19,7 @@ env:
 jobs:
   web:
     runs-on: ubuntu-latest
+    environment: prod # AMO_JWT_ISSUER / AMO_JWT_SECRET 存在 prod 环境里
     outputs:
       version: ${{ steps.v.outputs.version }}
     steps:
