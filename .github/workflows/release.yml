@@ -1,0 +1,111 @@
+# 推 v* 标签：打 Chrome / Firefox / Safari 三个包并发 GitHub Release。
+# 手动运行（Actions → Release → Run workflow）只打包、挂在这次运行的 Artifacts 里，不发 Release。
+#
+# Firefox：配了仓库 secrets AMO_JWT_ISSUER / AMO_JWT_SECRET（addons.mozilla.org → 开发者中心 → API 密钥）
+# 就用 web-ext 以 unlisted 渠道签名，产出可正式安装的 .xpi；没配则只出未签名 zip（仅能临时载入）。
+# Safari：在 macOS 上用 safari-web-extension-converter 生成工程、ad-hoc 签名编出 .app；
+# 没有 Apple 开发者证书，用户要在 Safari 里开「允许未签名的扩展」。
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+env:
+  APP_NAME: Zeta Plot Exporter
+  BUNDLE_ID: io.github.intofiction.zetaplotexporter
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - id: v
+        name: 版本号与标签一致
+        run: |
+          v=$(node -p 'require("./manifest.json").version')
+          if [[ "$GITHUB_REF_TYPE" == tag && "$GITHUB_REF_NAME" != "v$v" ]]; then
+            echo "::error::标签 $GITHUB_REF_NAME 与 manifest.json 的 version $v 不一致"; exit 1
+          fi
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+      - run: node --test test/
+      - name: 扩展目录
+        run: mkdir -p dist/ext && cp -r manifest.json src icons _locales dist/ext/
+      - run: npx -y web-ext@8 lint -s dist/ext --warnings-as-errors
+      - name: Chrome
+        run: cd dist/ext && zip -qr "../zeta-plot-exporter-${{ steps.v.outputs.version }}-chrome.zip" .
+      - name: Firefox
+        env:
+          AMO_JWT_ISSUER: ${{ secrets.AMO_JWT_ISSUER }}
+          AMO_JWT_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+          V: ${{ steps.v.outputs.version }}
+        run: |
+          if [[ -n "$AMO_JWT_ISSUER" && -n "$AMO_JWT_SECRET" ]]; then
+            npx -y web-ext@8 sign -s dist/ext -a dist/amo --channel unlisted \
+              --api-key "$AMO_JWT_ISSUER" --api-secret "$AMO_JWT_SECRET"
+            mv dist/amo/*.xpi "dist/zeta-plot-exporter-$V-firefox.xpi"
+          else
+            echo "::warning::没配 AMO_JWT_ISSUER / AMO_JWT_SECRET，Firefox 只出未签名包"
+            npx -y web-ext@8 build -s dist/ext -a dist/amo
+            mv dist/amo/*.zip "dist/zeta-plot-exporter-$V-firefox-unsigned.zip"
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web
+          path: dist/zeta-plot-exporter-*
+
+  safari:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 生成 Xcode 工程
+        run: |
+          mkdir -p build/ext && cp -r manifest.json src icons _locales build/ext/
+          xcrun safari-web-extension-converter build/ext --project-location build/xcode \
+            --app-name "$APP_NAME" --bundle-identifier "$BUNDLE_ID" \
+            --macos-only --copy-resources --no-open --no-prompt --force
+      - name: 编译（ad-hoc 签名）
+        run: |
+          proj=$(find build/xcode -name '*.xcodeproj' -maxdepth 3 | head -1)
+          xcodebuild -project "$proj" -scheme "$APP_NAME" -configuration Release -derivedDataPath build/dd \
+            CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= -quiet build
+          app=$(find build/dd/Build/Products/Release -name '*.app' -maxdepth 1 | head -1)
+          v=$(plutil -extract CFBundleShortVersionString raw "$app/Contents/Info.plist")
+          ditto -c -k --keepParent "$app" "build/zeta-plot-exporter-$v-safari-macos.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: safari
+          path: build/zeta-plot-exporter-*.zip
+
+  release:
+    if: github.ref_type == 'tag'
+    needs: [web, safari]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: 发 Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat > notes.md <<'EOF'
+          ## 安装
+
+          | 浏览器 | 文件 | 步骤 |
+          | --- | --- | --- |
+          | Chrome / Edge | `*-chrome.zip` | 解压 → `chrome://extensions` 打开「开发者模式」→「加载已解压的扩展程序」选解压出的文件夹 |
+          | Firefox 128+ | `*-firefox.xpi` | 用 Firefox 打开该文件（或拖进窗口）→ 添加。若只有 `*-firefox-unsigned.zip`：`about:debugging` →「临时载入附加组件」，重启后失效 |
+          | Safari（macOS） | `*-safari-macos.zip` | 解压，把 app 拖进「应用程序」，终端执行 `xattr -dr com.apple.quarantine "/Applications/Zeta Plot Exporter.app"` 后打开一次；Safari →「设置」→「高级」勾「显示网页开发者功能」→「开发」菜单勾「允许未签名的扩展」→「设置」→「扩展」启用并允许访问 zeta-ai.io。「允许未签名的扩展」每次重启 Safari 都要重新勾 |
+          EOF
+          gh release create "$GITHUB_REF_NAME" dist/* -R "$GITHUB_REPOSITORY" \
+            --title "$GITHUB_REF_NAME" --notes-file notes.md --generate-notes

@@ -84,9 +84,22 @@ async function exportOne(id) {
 // 按钮样式直接抄同一行里 zeta 自己的图标按钮的 class，跟着站点走。
 
 const ROW_LINK = /\/plots\/([0-9a-f-]{36})\/(edit|profile)$/;
-const ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 21h16"/></svg>';
-const OK_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>';
-const FAIL_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+// 图标用 DOM 现建，不拼 HTML 字符串（AMO 审核会标 innerHTML）
+const ICON = ["M12 3v12m-5-5 5 5 5-5M4 21h16", 2];
+const OK_ICON = ["m5 12 5 5 9-10", 2.5];
+const FAIL_ICON = ["M6 6l12 12M18 6 6 18", 2.5];
+function svg([d, width], cls) {
+  const ns = "http://www.w3.org/2000/svg";
+  const el = document.createElementNS(ns, "svg");
+  const path = document.createElementNS(ns, "path");
+  path.setAttribute("d", d);
+  const attrs = { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-width": width,
+    "stroke-linecap": "round", "stroke-linejoin": "round" };
+  for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+  if (cls) el.setAttribute("class", cls);
+  el.append(path);
+  return el;
+}
 
 document.head.append(Object.assign(document.createElement("style"), { textContent: `
   .zpe-dl[disabled] svg { animation: zpe-pulse 1s ease-in-out infinite; }
@@ -113,9 +126,8 @@ function rows() {
   });
 }
 
-function setIcon(btn, html, title) {
-  btn.querySelector("svg").outerHTML = html;
-  btn.querySelector("svg").setAttribute("class", btn.dataset.svgClass);
+function setIcon(btn, icon, title) {
+  btn.querySelector("svg").replaceWith(svg(icon, btn.dataset.svgClass));
   btn.title = title;
 }
 
@@ -138,9 +150,8 @@ function addDownload(r) {
   const btn = document.createElement("button");
   btn.type = "button";
   btn.className = "zpe-dl " + (sib?.className || "");
-  btn.innerHTML = ICON;
   btn.dataset.svgClass = sib?.querySelector("svg")?.getAttribute("class") || "";
-  btn.querySelector("svg").setAttribute("class", btn.dataset.svgClass);
+  btn.append(svg(ICON, btn.dataset.svgClass));
   if (!sib) Object.assign(btn.style, { width: "32px", height: "32px", color: "rgb(255 255 255 / .5)", background: "none", border: 0 });
   btn.title = t("exportOne");
   btn.setAttribute("aria-label", t("exportOne"));
@@ -159,7 +170,7 @@ function syncCheck(r) {
   if (!c) {
     c = document.createElement("span");
     c.className = "zpe-check";
-    c.innerHTML = OK_ICON;
+    c.append(svg(OK_ICON));
     c.style.margin = r.card ? "0 12px 0 16px" : "0 12px 0 0";
     r.box.prepend(c);
   }
@@ -177,8 +188,12 @@ function syncBar() {
     bar = document.createElement("div");
     bar.className = "zpe-bar";
     bar.style.cssText = "display:flex;align-items:center;gap:16px";
-    bar.innerHTML = ["select", "all", "go", "cancel"]
-      .map((k) => `<button type="button" data-k="${k}" class="${ref?.className || ""}"><span class="${span}"></span></button>`).join("");
+    for (const k of ["select", "all", "go", "cancel"]) {
+      const b = Object.assign(document.createElement("button"), { type: "button", className: ref?.className || "" });
+      b.dataset.k = k;
+      b.append(Object.assign(document.createElement("span"), { className: span }));
+      bar.append(b);
+    }
     bar.onclick = (e) => {
       const k = e.target.closest("button")?.dataset.k;
       if (k === "select") state.selecting = true;

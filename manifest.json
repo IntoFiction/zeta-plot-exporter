@@ -25,8 +25,13 @@
   ],
   "browser_specific_settings": {
     "gecko": {
-      "id": "zeta-plot-exporter@local",
-      "strict_min_version": "128.0"
+      "id": "zeta-plot-exporter@intofiction",
+      "strict_min_version": "128.0",
+      "data_collection_permissions": {
+        "required": [
+          "none"
+        ]
+      }
     }
   }
 }
